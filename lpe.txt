@@ -1,0 +1,26 @@
+LPE
+
+find / -name "id_rsa*" 2>/dev/null
+find / -name "*.pem" 2>/dev/null
+cat /etc/passwd   # xác định danh sách user tồn tại trên hệ thống
+
+chmod 600 id_rsa
+ssh -i id_rsa <user>IP
+
+sudo -l
+find / -perm -4000 -type f 2>/dev/null
+ls -la /opt /usr/local/bin 2>/dev/null | grep -i py
+
+
+---------------------------------
+sudo -l
+cat /etc/crontab
+ls -la /etc/cron.d/ /etc/cron.hourly/
+
+# Theo dõi tiến trình chạy theo thời gian thực để xác định chính xác
+# tiến trình nào thực hiện copy, từ đâu đến đâu, và với quyền gì
+./pspy64
+
+---------------------------------------
+
+https://github.com/ZephrFish/CopyFail-CVE-2026-31431

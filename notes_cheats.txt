@@ -1,0 +1,32 @@
+All OSCP
+# Bước 1: Phát hiện host còn sống trong dải mạng
+sudo nmap -sn <SUBNET>/24 -oG - | grep Up
+
+# Bước 2: Quét toàn bộ 65535 cổng TCP (không giới hạn top-ports)
+sudo nmap -p- --min-rate 5000 -T4 -Pn -oN full_<ip>.txt <ip>
+
+# Bước 3: Quét version + script NSE đúng các cổng vừa tìm được
+ports=$(grep -oP '^\d+(?=/tcp.*open)' full_<ip>.txt | paste -sd,)
+sudo nmap -sC -sV -p$ports -Pn -oN detail_<ip>.txt <ip>
+
+# Bước 4: Quét UDP (bắt buộc với các máy nghi có SNMP hoặc dịch vụ AD)
+sudo nmap -sU --top-ports 50 -Pn -oN udp_<ip>.txt <ip>
+
+
+
+Xác định chính xác ứng dụng và phiên bản (Service/Version Fingerprinting)
+
+# 1. Fingerprint tự động bằng whatweb (nhận diện CMS/framework + version nếu lộ trong header/HTML)
+whatweb -a 3 http://<ip>:<port>
+
+# 2. Xem thẳng response header (nhiều app lộ version qua X-Powered-By, Server, X-Generator)
+curl -I http://<ip>:<port>
+
+# 3. Xem page source / thẻ meta generator
+curl -s http://<ip>:<port>/ | grep -iE "generator|version|chamilo|gitlab|cyberpanel"
+
+# 4. Brute-force thư mục để tìm file công bố version (CHANGELOG, README, VERSION, LICENSE)
+gobuster dir -u http://<ip>:<port> -w /usr/share/wordlists/dirbuster/directory-list-2.3-medium.txt -x php,txt,md
+curl -s http://<ip>:<port>/CHANGELOG.md
+curl -s http://<ip>:<port>/README.md
+
